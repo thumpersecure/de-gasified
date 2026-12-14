@@ -114,7 +114,7 @@ async function run(arg){
  const from=typeof arg==='number'?arg:Math.max(0,order.indexOf(arg||P.get('step')||'c1'));const on=n=>order.indexOf(n)>=from;
  $('#meter').hidden=false;$('#pause').hidden=false;$('#exit').hidden=false;show(null);
  mood(1,0);
- if(from===0&&my===1){mark(0);await note('Headphones on. This is practice, not a test. Pause or Exit anytime.',5200);if(my!==TOK)return}
+ if(from===0&&my===1){mark(0);await note('Headphones on. Brightness all the way up. Pause or Exit anytime.',5200);if(my!==TOK)return}
  if(on('c1')){mark(0);S.beat=true;await playVoice('c1','audio/c1.mp3',{0:()=>{mood(1,0);up(.08)},5:()=>{mood(.25,.5);up(.25)},7:()=>up(.3)});if(my!==TOK)return}
  if(on('distort')){mark(1);up(.28);await note('Listen for what the doubt sounded like.',4200);if(my!==TOK)return;mood(1,.1);whispers(true);phrases(true);await sleep(14000);if(my!==TOK)return;
   whispers(false);phrases(false);mood(0,.7);up(.4);await note('That was someone else’s voice. It was never evidence.',5200);if(my!==TOK)return}
@@ -150,12 +150,27 @@ function seek(i){
  m.addEventListener('keydown',e=>{const c=+m.getAttribute('aria-valuenow')||0;let n=null;
   if(e.key==='ArrowLeft'||e.key==='ArrowDown')n=c-1;else if(e.key==='ArrowRight'||e.key==='ArrowUp')n=c+1;else if(e.key==='Home')n=0;else if(e.key==='End')n=8;
   if(n!==null){e.preventDefault();seek(n)}})})();
-$('#begin').onclick=()=>{if(ctx)return;show(null);let pl=Promise.resolve();try{initAudio();ctx.resume();pl=preload()}catch(e){console.error(e);S.staticCap=ERRMSG}
+$('#begin').onclick=()=>{if(ctx)return;try{goFS(true);wake()}catch(e){}show(null);let pl=Promise.resolve();try{initAudio();ctx.resume();pl=preload()}catch(e){console.error(e);S.staticCap=ERRMSG}
  pl.then(()=>run()).catch(e=>{console.error(e);const el=$('#load');if(el)el.hidden=true;S.voice=null;S.caps=null;S.staticCap=ERRMSG})};
 $('#pause').onclick=()=>{S.paused=!S.paused;$('#pause').textContent=S.paused?'Resume':'Pause';$('#pause').setAttribute('aria-pressed',S.paused?'true':'false');if(ctx){if(S.paused){ctx.suspend()}else{ctx.resume()}}};
 $('#exit').onclick=()=>location.reload();
 $('#again').onclick=()=>location.reload();
 $('#clear').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('#clear-msg').textContent='Entries cleared from this browser.'};
+const fsB=$('#fs'),root=document.documentElement;
+const reqFS=root.requestFullscreen||root.webkitRequestFullscreen,exitFS=document.exitFullscreen||document.webkitExitFullscreen;
+const canFS=!!reqFS&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const IOSMSG='This browser can’t make a web page fullscreen. On iPhone: tap Share, choose “Add to Home Screen”, then open De-Gasified from that icon. It will fill the whole screen.';
+let toastT;function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');Object.assign(t.style,{position:'fixed',left:'50%',top:'72px',transform:'translateX(-50%)',width:'min(92vw,520px)',background:'#1a1306',color:'#ffeccb',border:'1px solid #ffd682',borderRadius:'10px',padding:'12px 16px',fontSize:'15px',lineHeight:'1.45',zIndex:'9',textAlign:'center'});document.body.append(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},9000)}
+function goFS(quiet){if(inFS()||standalone)return;if(!canFS){if(!quiet)toast(IOSMSG);return}
+ try{const p=reqFS.call(root,{navigationUI:'hide'});if(p&&p.catch)p.catch(e=>{if(!quiet)toast('The browser blocked fullscreen ('+((e&&e.name)||'error')+'). Try again, or use your browser menu.')})}catch(e){if(!quiet)toast('Fullscreen is not available in this browser.')}}
+const tog=()=>{if(inFS()){exitFS.call(document)}else goFS(false)};
+if(standalone)fsB.hidden=true;
+fsB.onclick=tog;
+const updFS=()=>{fsB.textContent=inFS()?'Exit fullscreen':'Fullscreen'};document.addEventListener('fullscreenchange',updFS);document.addEventListener('webkitfullscreenchange',updFS);
+document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')&&!e.target.isContentEditable)tog()});
+let wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ctx)wake()});
 if(P.get('auto')==='1'){$('#begin').click()}
-const fsB=$('#fs'); const root=document.documentElement; const reqFS=root.requestFullscreen||root.webkitRequestFullscreen; const exitFS=document.exitFullscreen||document.webkitExitFullscreen; if(!reqFS){fsB.hidden=true} else { const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement); const tog=()=>{ if(inFS()){exitFS.call(document)} else {const p=reqFS.call(root); if(p&&p.catch)p.catch(()=>{})} }; fsB.onclick=tog; const upd=()=>{fsB.textContent=inFS()?'Exit fullscreen':'Fullscreen'}; document.addEventListener('fullscreenchange',upd); document.addEventListener('webkitfullscreenchange',upd); document.addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))&&!e.target.isContentEditable){tog()} }); }
 })();

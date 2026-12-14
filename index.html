@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>De-Gasified: a guided session to trust yourself again</title>
 <meta name="description" content="If you've been told for years that your memory, feelings and judgment can't be trusted, you can start checking that for yourself right now. A free six-minute guided session, best on headphones. Each step is yours to take or skip, and what you write stays in your browser.">
 <meta property="og:type" content="website">
@@ -17,6 +17,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080a12">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="De-Gasified">
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -102,7 +108,8 @@ input[type=range]{accent-color:#ffd682}
  <h1>De-Gasified</h1>
  <p class="sub">You were never the broken instrument.</p>
  <p>If you've been told for years that your memory, your feelings and your judgment can't be trusted, you can start checking that for yourself, right now.<span class="more"> This is a free six-minute guided session. You'll hear what that doubt does, notice the moment it stops working, and practise the habits that rebuild self-trust: writing it down, dating it, keeping the proof, and making small predictions you can check yourself.</span></p>
- <p class="notice">Best on headphones. A practice, not therapy. Stop anytime.</p>
+ <p class="notice">Headphones on. Screen brightness all the way up. Dim the room.</p>
+ <p class="small" id="prep">A practice, not therapy. Stop anytime. Begin goes fullscreen where your browser allows it.</p>
  <button class="btn" id="begin">Begin session</button>
  <p class="small" id="audio-hint">Turn your volume up. If you hear a hum but no voice, check that your phone is not on silent.</p>
  <label class="rm2"><input type="checkbox" id="reduce2"> Reduce motion and flicker</label>
