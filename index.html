@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>De-Gasified: a guided session to trust yourself again</title>
 <meta name="description" content="If you've been told for years that your memory, feelings and judgment can't be trusted, you can start checking that for yourself right now. A free six-minute guided session, best on headphones. Each step is yours to take or skip, and what you write stays in your browser.">
@@ -24,20 +24,20 @@ html,body{margin:0;height:100%;background:#080a12;color:#ffeccb;font-family:syst
 .rm #wh span{animation:fadeonly 7s ease-in-out forwards;filter:none}
 @keyframes drift{0%{opacity:0;transform:translate(0,0) skewX(0)}20%{opacity:.55}50%{transform:translate(14px,-10px) skewX(-6deg)}80%{opacity:.4;transform:translate(-12px,8px) skewX(5deg)}100%{opacity:0;transform:translate(6px,0)}}
 @keyframes fadeonly{0%{opacity:0}30%{opacity:.5}70%{opacity:.5}100%{opacity:0}}
-#ctl{position:fixed;top:10px;right:12px;display:flex;gap:10px;align-items:center;font-size:13px;z-index:5}
+#ctl{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;gap:10px;align-items:center;font-size:13px;z-index:5}
 #ctl button{background:#0008;color:#ffeccb;border:1px solid #ffeccb55;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
 #ctl label{display:flex;gap:5px;align-items:center;opacity:.85}
 #ctl input[type=range]{width:80px}
 #cap{position:fixed;left:0;right:0;bottom:19%;text-align:center;font-size:clamp(22px,4.2vw,50px);font-weight:700;padding:0 6%;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none}
 #cap.on{opacity:1}
-.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-52%);width:min(92vw,640px);max-height:84vh;overflow:auto;background:#080a12cc;border:1px solid #ffeccb33;border-radius:12px;padding:26px 28px;backdrop-filter:blur(4px)}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-52%);width:min(92vw,640px);max-height:84vh;max-height:84dvh;overflow:auto;scrollbar-color:#ffd68288 transparent;scrollbar-width:thin;background:#080a12cc;border:1px solid #ffeccb33;border-radius:12px;padding:26px 28px;backdrop-filter:blur(4px)}
 .panel[hidden]{display:none}
 h1{font-size:clamp(30px,6vw,52px);margin:0 0 6px;letter-spacing:.03em}
 h2{font-size:22px;margin:0 0 12px}
 p{line-height:1.55;margin:.6em 0}
 .sub{color:#ffeccbcc;font-size:18px}
 .small{font-size:13px;opacity:.8}
-.btn{background:#ffd682;color:#1a1306;border:0;border-radius:8px;padding:12px 22px;font:700 17px inherit;cursor:pointer;margin:6px 8px 0 0}
+.btn{background:#ffd682;color:#1a1306;border:0;border-radius:8px;padding:12px 22px;min-height:46px;font:700 17px inherit;cursor:pointer;margin:6px 8px 0 0}
 .btn.ghost{background:transparent;color:#ffeccb;border:1px solid #ffeccb66}
 .btn:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd682;outline-offset:2px}
@@ -47,11 +47,20 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
 #rec-list li{padding:7px 0;border-bottom:1px solid #ffd68244;font-size:15px}
 #rec-list .d{color:#ffd682;font-weight:700}
 .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
-#meter{position:fixed;left:100px;right:100px;bottom:26px;font-size:12px;letter-spacing:.1em;opacity:.9}
+#meter{position:fixed;left:100px;right:100px;bottom:calc(26px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.1em;opacity:.9}
 #meter .lab{display:flex;justify-content:space-between;margin-bottom:4px}
 #meter .bar{height:8px;background:#ffffff26;border-radius:4px;overflow:hidden}
 #meter .fill{height:100%;width:0;background:#ffd682}
-@media(max-width:600px){#meter{left:24px;right:24px}#ctl label.rmv{display:none}}
+.notice{font-size:15px;font-weight:700;color:#ffd682;margin:.8em 0 .2em}
+.rm2{display:flex;gap:8px;align-items:center;font-size:15px;margin:12px 0 4px;min-height:44px}
+.rm2 input{width:22px;height:22px}
+.duo{display:flex;gap:10px}.duo .btn{flex:1;margin-right:0}
+.film{display:inline-block;padding:14px 0;min-height:44px}
+@media(pointer:coarse){#ctl button{min-height:44px;padding:8px 16px}#ctl label{min-height:44px}#ctl input[type=range]{height:44px;width:96px}.btn{min-height:48px}#rec-in{min-height:48px}}
+@media(max-width:600px){#meter{left:calc(24px + env(safe-area-inset-left));right:calc(24px + env(safe-area-inset-right))}#ctl label.rmv{display:none}#ctl{gap:6px}.panel{padding:20px 18px}p{font-size:15.5px}.sub{font-size:16px}h1{margin-bottom:2px}}
+@media(max-width:600px),(max-height:700px){.panel{top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);max-height:calc(100vh - 150px - env(safe-area-inset-top));max-height:calc(100dvh - 150px - env(safe-area-inset-top))}}
+@media(max-height:700px){.more{display:none}h1{font-size:34px}.panel{padding:16px 18px}}
+@media(max-height:500px){h1{font-size:26px;margin:0}.sub{font-size:14px;margin:.2em 0}p{font-size:14px;margin:.4em 0}.notice{margin:.4em 0 0}.btn{min-height:44px;padding:8px 18px}.rm2{min-height:40px;margin:4px 0 0}}
 </style>
 </head>
 <body>
@@ -68,15 +77,17 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
 <section class="panel" id="p-start">
  <h1>De-Gasified</h1>
  <p class="sub">You were never the broken instrument.</p>
- <p>If you've been told for years that your memory, your feelings and your judgment can't be trusted, you can start checking that for yourself, right now. This is a free six-minute guided session. You'll hear what that doubt does, notice the moment it stops working, and practise the habits that rebuild self-trust: writing it down, dating it, keeping the proof, and making small predictions you can check yourself.</p>
- <p class="small">Best on headphones, in a quiet room. Every step is yours to take or skip. What you write stays in this browser and is never sent anywhere. This is a practice exercise grounded in memory and replication research. It is not therapy. Pause or Exit whenever you like.</p>
+ <p>If you've been told for years that your memory, your feelings and your judgment can't be trusted, you can start checking that for yourself, right now.<span class="more"> This is a free six-minute guided session. You'll hear what that doubt does, notice the moment it stops working, and practise the habits that rebuild self-trust: writing it down, dating it, keeping the proof, and making small predictions you can check yourself.</span></p>
+ <p class="notice">Best on headphones. A practice, not therapy. Stop anytime.</p>
  <button class="btn" id="begin">Begin session</button>
- <a href="media/film.mp4" class="small">Prefer to watch? The 2-minute film, no interaction.</a>
+ <label class="rm2"><input type="checkbox" id="reduce2"> Reduce motion and flicker</label>
+ <p class="small">Every step is yours to take or skip. What you write stays in this browser and is never sent anywhere. This is a practice exercise grounded in memory and replication research. Pause or Exit whenever you like.</p>
+ <a href="media/film.mp4" class="small film">Prefer to watch? The 2-minute film, no interaction.</a>
 </section>
 
 <section class="panel" id="p-record" hidden>
  <h2 id="rec-q"></h2>
- <input type="text" id="rec-in" maxlength="200" placeholder="Type one true thing, then press Enter" aria-label="Your entry">
+ <input type="text" id="rec-in" maxlength="200" placeholder="One true thing…" aria-label="Your entry">
  <div><button class="btn ghost" id="rec-add">Add to my record</button></div>
  <div class="row"><strong>MY RECORD</strong><span id="rec-count" class="small"></span></div>
  <ul id="rec-list"></ul>
@@ -87,8 +98,7 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
  <h2>Make one small prediction</h2>
  <p id="pr-info"></p>
  <button class="btn ghost" id="pr-play">Play reference tone</button>
- <button class="btn" id="pr-hi" disabled>Higher</button>
- <button class="btn" id="pr-lo" disabled>Lower</button>
+ <div class="duo"><button class="btn" id="pr-hi" disabled>Higher</button><button class="btn" id="pr-lo" disabled>Lower</button></div>
  <p id="pr-score" class="small"></p>
  <button class="btn ghost" id="pr-go">Continue</button>
 </section>
