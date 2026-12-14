@@ -88,12 +88,26 @@ function draw(now){
  $('#fill').style.width=(tr*100)+'%';$('#pct').textContent=Math.round(tr*100)+'%';
  requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
+const PROMPTS=[{k:'saw',q:'Something you saw or heard today. Just the plain fact.',ph:'I saw\u2026 / I heard\u2026'},{k:'felt',q:'Something you felt today. Feelings are information too.',ph:'I felt\u2026'},{k:'told',q:'Something you were told that didn\u2019t match what you saw or felt.',ph:'I was told\u2026 but I saw\u2026'}];
+function recview(on){const v=$('#recview');if(!v)return;const a=load();if(!on||!a.length){v.hidden=true;return}
+ v.textContent='';const h=document.createElement('strong');h.textContent='MY RECORD \u00b7 '+a.length;v.append(h);
+ a.slice(-3).forEach(e=>{const p=document.createElement('div');p.className='rv';const d=document.createElement('span');d.className='d';d.textContent=e.d;p.append(d,' \u00b7 '+e.t);v.append(p)});v.hidden=false}
+function exportRecord(){const a=load();if(!a.length){toast('Nothing in your record yet.');return}
+ const text='My record (De-Gasified)\n\n'+a.map(e=>e.d+(e.k?' ['+e.k+']':'')+' - '+e.t).join('\n')+'\n';
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'My record',text}).catch(()=>{});return}
+ try{const u=URL.createObjectURL(new Blob([text],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='my-record.txt';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Saved as my-record.txt')}catch(e){toast('Could not save a file in this browser.')}}
+// ---- item 4: intensity + skip
+const MKEY='degasified.mode';
+const getMode=()=>{const r=document.querySelector('input[name=mode]:checked');return r?r.value:'full'};
+(function(){let m='full';try{m=localStorage.getItem(MKEY)||'full'}catch(e){}document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===m;r.onchange=()=>{try{localStorage.setItem(MKEY,getMode())}catch(e){}}})})();
+const skipB=on=>{const b=$('#skip');if(b)b.hidden=!on};
 // ---------- steps ----------
-function recordStep(q,btn){return new Promise(res=>{
+function recordStep(q,btn,meta,idx,n){return new Promise(res=>{
  cancelStep=()=>{show(null);res()};
- const inp=$('#rec-in'),list=$('#rec-list');$('#rec-q').textContent=q;
- const render=()=>{const a=load();list.textContent='';a.slice(-6).reverse().forEach(e=>{const li=document.createElement('li'),d=document.createElement('span');d.className='d';d.textContent=e.d;li.append(d,' · '+e.t);list.append(li)});$('#rec-count').textContent=a.length+(a.length===1?' entry':' entries')};
- const add=()=>{const v=inp.value.trim();if(!v)return;const a=load();a.push({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:v.slice(0,200)});save(a);inp.value='';pen();S.trust=Math.min(1,S.trust+.03);render()};
+ const inp=$('#rec-in'),list=$('#rec-list');$('#rec-q').textContent=q;recview(false);
+ const st=$('#rec-step');if(meta){st.hidden=false;st.textContent='Prompt '+(idx+1)+' of '+n+'. Add as many as you like, or skip.';inp.placeholder=meta.ph}else{st.hidden=true;inp.placeholder='One true thing\u2026'}
+ const render=()=>{const a=load();list.textContent='';a.slice(-6).reverse().forEach(e=>{const li=document.createElement('li'),d=document.createElement('span');d.className='d';d.textContent=e.d;li.append(d,' \u00b7 '+(e.k?e.k+' \u00b7 ':'')+e.t);list.append(li)});$('#rec-count').textContent=a.length+(a.length===1?' entry':' entries')};
+ const add=()=>{const v=inp.value.trim();if(!v)return;const a=load();a.push({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:v.slice(0,200),k:meta?meta.k:''});save(a);inp.value='';pen();S.trust=Math.min(1,S.trust+.03);render()};
  $('#rec-add').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()};
  $('#rec-go').textContent=btn;$('#rec-go').onclick=()=>{show(null);res()};
  render();show('record');inp.focus()})}
@@ -116,13 +130,13 @@ async function run(arg){
  mood(1,0);
  if(from===0&&my===1){mark(0);await note('Headphones on. Brightness all the way up. Pause or Exit anytime.',5200);if(my!==TOK)return}
  if(on('c1')){mark(0);S.beat=true;await playVoice('c1','audio/c1.mp3',{0:()=>{mood(1,0);up(.08)},5:()=>{mood(.25,.5);up(.25)},7:()=>up(.3)});if(my!==TOK)return}
- if(on('distort')){mark(1);up(.28);await note('Listen for what the doubt sounded like.',4200);if(my!==TOK)return;mood(1,.1);whispers(true);phrases(true);await sleep(14000);if(my!==TOK)return;
-  whispers(false);phrases(false);mood(0,.7);up(.4);await note('That was someone else’s voice. It was never evidence.',5200);if(my!==TOK)return}
+ if(on('distort')){mark(1);up(.28);if(getMode()==='gentle'){mood(0,.7);await note('Gentle mode: skipping the doubt voices. One slow breath in, and out.',5200);if(my!==TOK)return;up(.4)}else{skipB(true);await note('Listen for what the doubt sounded like.',4200);if(my!==TOK)return;mood(1,.1);whispers(true);phrases(true);await sleep(14000);if(my!==TOK)return;
+  skipB(false);whispers(false);phrases(false);mood(0,.7);up(.4);await note('That was someone else’s voice. It was never evidence.',5200);if(my!==TOK)return}}
  if(on('c2')){mark(2);up(.42);await playVoice('c2','audio/c2.mp3',{});if(my!==TOK)return;up(.5)}
- if(on('record')){mark(3);await recordStep('Write one small, true thing from today, just for you. It stays on this device.','Continue');if(my!==TOK)return}
- if(on('c3')){mark(4);await playVoice('c3','audio/c3.mp3',{});if(my!==TOK)return;up(.62)}
+ if(on('record')){mark(3);for(let k=0;k<PROMPTS.length;k++){await recordStep(PROMPTS[k].q,k<PROMPTS.length-1?'Next':'Continue',PROMPTS[k],k,PROMPTS.length);if(my!==TOK)return}}
+ if(on('c3')){mark(4);recview(true);await playVoice('c3','audio/c3.mp3',{});if(my!==TOK)return;recview(false);up(.62)}
  if(on('predict')){mark(5);await predictStep();if(my!==TOK)return}
- if(on('c4')){mark(6);up(.78);await playVoice('c4','audio/c4.mp3',{});if(my!==TOK)return;up(.88)}
+ if(on('c4')){mark(6);up(.78);recview(true);await playVoice('c4','audio/c4.mp3',{});if(my!==TOK)return;recview(false);up(.88)}
  if(on('turn')){mark(7);await note('Your turn.',1600);if(my!==TOK)return;await playVoice('prompt','audio/prompt.mp3',{});if(my!==TOK)return;await recordStep('What’s one thing you know is true today?','Finish');if(my!==TOK)return}
  mark(8);up(1);mood(0,1);show('end');
 }
@@ -133,7 +147,7 @@ function seek(i){
  try{if(S.voice&&S.voice.src)S.voice.src.stop()}catch(e){}
  S.voice=null;S.caps=null;S.hooks=null;
  if(cancelStep){const c=cancelStep;cancelStep=null;c()}
- whispers(false);phrases(false);S.staticCap='';show(null);
+ whispers(false);phrases(false);skipB(false);recview(false);S.staticCap='';show(null);
  S.trust=S.shown=STEP_TRUST[i];
  if(S.paused||ctx.state==='suspended'){S.paused=false;$('#pause').textContent='Pause';try{ctx.resume()}catch(e){}}
  mark(i);
@@ -155,11 +169,12 @@ $('#begin').onclick=()=>{if(ctx)return;try{goFS(true);wake()}catch(e){}show(null
 $('#pause').onclick=()=>{S.paused=!S.paused;$('#pause').textContent=S.paused?'Resume':'Pause';$('#pause').setAttribute('aria-pressed',S.paused?'true':'false');if(ctx){if(S.paused){ctx.suspend()}else{ctx.resume()}}};
 $('#exit').onclick=()=>location.reload();
 $('#again').onclick=()=>location.reload();
+$('#skip').onclick=()=>seek(2);$('#export').onclick=exportRecord;$('#export2').onclick=exportRecord;
 $('#clear').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('#clear-msg').textContent='Entries cleared from this browser.'};
 const fsB=$('#fs'),root=document.documentElement;
 const reqFS=root.requestFullscreen||root.webkitRequestFullscreen,exitFS=document.exitFullscreen||document.webkitExitFullscreen;
 const canFS=!!reqFS&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const IOSMSG='This browser can’t make a web page fullscreen. On iPhone: tap Share, choose “Add to Home Screen”, then open De-Gasified from that icon. It will fill the whole screen.';
 let toastT;function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');Object.assign(t.style,{position:'fixed',left:'50%',top:'72px',transform:'translateX(-50%)',width:'min(92vw,520px)',background:'#1a1306',color:'#ffeccb',border:'1px solid #ffd682',borderRadius:'10px',padding:'12px 16px',fontSize:'15px',lineHeight:'1.45',zIndex:'9',textAlign:'center'});document.body.append(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},9000)}
