@@ -47,11 +47,21 @@ function whispers(on){
    const pn=ctx.createStereoPanner();const l2=ctx.createOscillator();l2.frequency.value=.09+i*.035;const pg=ctx.createGain();pg.gain.value=.95;l2.connect(pg).connect(pn.pan);
    s.connect(bp).connect(gn).connect(pn).connect(wbus);s.start();l1.start();l2.start();wnodes.push(s)}}
  const t=ctx.currentTime;wbus.gain.cancelScheduledValues(t);if(on)wbus.gain.setTargetAtTime(1,t,1);else wbus.gain.setTargetAtTime(0,t,.05)}
-function playVoice(key,url,hooks){return new Promise((res,rej)=>{
- const a=new Audio(url);const src=ctx.createMediaElementSource(a);src.connect(voiceBus);
- S.voice=a;S.caps=CAPS[key]||null;S.hooks=hooks||{};S.ci=-1;
- a.onended=()=>{S.voice=null;S.caps=null;S.hooks=null;res()};a.onerror=()=>rej(new Error('audio '+url));
- a.play().catch(rej)})}
+const BUFURL={c1:'audio/c1.mp3',c2:'audio/c2.mp3',c3:'audio/c3.mp3',c4:'audio/c4.mp3',prompt:'audio/prompt.mp3'};
+const BUF={};
+const ERRMSG='Could not load the voice audio. Check your connection and reload.';
+function loadBuf(url){return fetch(url).then(r=>{if(!r.ok)throw new Error('http '+r.status+' '+url);return r.arrayBuffer()}).then(ab=>new Promise((ok,bad)=>{const p=ctx.decodeAudioData(ab,ok,bad);if(p&&p.catch)p.catch(bad)}))}
+function preload(){const el=$('#load');if(el){el.textContent='Loading voice…';el.hidden=false}
+ for(const k in BUFURL){BUF[k]=loadBuf(BUFURL[k]);BUF[k].catch(()=>{})}
+ return Promise.all(Object.values(BUF)).then(()=>{if(el)el.hidden=true},e=>{if(el)el.hidden=true;throw e})}
+function voiceTime(){return S.voice?Math.max(0,ctx.currentTime-S.voice.start+S.voice.off):0}
+async function playVoice(key,url,hooks){
+ const buffer=await (BUF[key]||(BUF[key]=loadBuf(url)));
+ return new Promise(res=>{
+  const src=ctx.createBufferSource();src.buffer=buffer;src.connect(voiceBus);
+  S.voice={start:ctx.currentTime,off:0,src,dur:buffer.duration,paused:false};S.caps=CAPS[key]||null;S.hooks=hooks||{};S.ci=-1;
+  src.onended=()=>{S.voice=null;S.caps=null;S.hooks=null;res()};
+  src.start()})}
 // ---------- visuals ----------
 const PH=["You're overreacting.","That never happened.","You're too sensitive.","I never said that.","You always do this.","You're imagining it.","Everyone agrees with me.","Are you sure?","You're being dramatic."];
 function phrases(on){const w=$('#wh');if(!on){w.style.opacity=0;setTimeout(()=>{w.textContent=''},400);return}
@@ -70,7 +80,7 @@ function draw(now){
  if(S.pulse>.02){c2d.strokeStyle=`rgba(255,225,170,${S.pulse*.22})`;c2d.lineWidth=3;c2d.beginPath();c2d.arc(cx,cy,rad*.22*(S.reduce?1:1+(1-S.pulse)*.5),0,7);c2d.stroke()}
  S.pulse*=.93;
  if(ctx&&S.beat&&!S.paused&&ctx.state==='running'){const n=ctx.currentTime;if(!S.nextBeat)S.nextBeat=n+.2;if(n>=S.nextBeat){thump(n);S.nextBeat=n+60/(100-44*tr)}}
- if(S.voice&&S.caps){const ct=S.voice.currentTime;let i=-1;for(let k=S.caps.length-1;k>=0;k--){if(ct>=S.caps[k].a-.05&&ct<S.caps[k].b+.5){i=k;break}}
+ if(S.voice&&S.caps){const ct=voiceTime();let i=-1;for(let k=S.caps.length-1;k>=0;k--){if(ct>=S.caps[k].a-.05&&ct<S.caps[k].b+.5){i=k;break}}
   if(i!==S.ci){S.ci=i;if(i>=0&&S.hooks&&S.hooks[i])S.hooks[i]()}cap(i>=0?S.caps[i].t:'')}
  else if(!S.voice)cap(S.staticCap);
  $('#fill').style.width=(tr*100)+'%';$('#pct').textContent=Math.round(tr*100)+'%';
@@ -109,8 +119,9 @@ async function run(){
  if(on('turn')){await note('Your turn.',1600);await playVoice('prompt','audio/prompt.mp3',{});await recordStep('What’s one thing you know is true today?','Finish')}
  up(1);mood(0,1);show('end');
 }
-$('#begin').onclick=()=>{show(null);try{initAudio()}catch(e){console.error(e)}run().catch(e=>{console.error(e);cap('Something went wrong with the audio. Reload to try again.')})};
-$('#pause').onclick=()=>{S.paused=!S.paused;$('#pause').textContent=S.paused?'Resume':'Pause';if(S.paused){ctx.suspend();S.voice&&S.voice.pause()}else{ctx.resume();S.voice&&S.voice.play()}};
+$('#begin').onclick=()=>{show(null);let pl=Promise.resolve();try{initAudio();ctx.resume();pl=preload()}catch(e){console.error(e);S.staticCap=ERRMSG}
+ pl.then(()=>run()).catch(e=>{console.error(e);const el=$('#load');if(el)el.hidden=true;S.voice=null;S.caps=null;S.staticCap=ERRMSG})};
+$('#pause').onclick=()=>{S.paused=!S.paused;$('#pause').textContent=S.paused?'Resume':'Pause';if(S.paused){ctx.suspend()}else{ctx.resume()}};
 $('#exit').onclick=()=>location.reload();
 $('#again').onclick=()=>location.reload();
 $('#clear').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('#clear-msg').textContent='Entries cleared from this browser.'};

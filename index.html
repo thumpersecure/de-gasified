@@ -29,7 +29,11 @@ html,body{margin:0;height:100%;background:#080a12;color:#ffeccb;font-family:syst
 #ctl button{background:#0008;color:#ffeccb;border:1px solid #ffeccb55;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
 #ctl label{display:flex;gap:5px;align-items:center;opacity:.85}
 #ctl input[type=range]{width:80px}
-#cap{position:fixed;left:0;right:0;bottom:19%;text-align:center;font-size:clamp(22px,4.2vw,50px);font-weight:700;padding:0 6%;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#cap{position:fixed;left:0;right:0;bottom:19%;text-align:center;font-size:clamp(22px,4.2vw,50px);font-weight:700;padding:14px 6%;background:linear-gradient(transparent,#080a12cc 30%,#080a12cc 70%,transparent);text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#cap{transition:none}}
+#load{position:fixed;bottom:22%;left:0;right:0;text-align:center;font-size:16px;color:#ffd682;opacity:.85;pointer-events:none;z-index:6}
+#load[hidden]{display:none}
+.btn:active{transform:scale(.98)}
 #cap.on{opacity:1}
 .panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-52%);width:min(92vw,640px);max-height:84vh;max-height:84dvh;overflow:auto;scrollbar-color:#ffd68288 transparent;scrollbar-width:thin;background:#080a12cc;border:1px solid #ffeccb33;border-radius:12px;padding:26px 28px;backdrop-filter:blur(4px)}
 .panel[hidden]{display:none}
@@ -37,7 +41,7 @@ h1{font-size:clamp(30px,6vw,52px);margin:0 0 6px;letter-spacing:.03em}
 h2{font-size:22px;margin:0 0 12px}
 p{line-height:1.55;margin:.6em 0}
 .sub{color:#ffeccbcc;font-size:18px}
-.small{font-size:13px;opacity:.8}
+.small{font-size:13px;opacity:.9}
 .btn{background:#ffd682;color:#1a1306;border:0;border-radius:8px;padding:12px 22px;min-height:46px;font:700 17px inherit;cursor:pointer;margin:6px 8px 0 0}
 .btn.ghost{background:transparent;color:#ffeccb;border:1px solid #ffeccb66}
 .btn:disabled{opacity:.4;cursor:default}
@@ -65,6 +69,7 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
 </style>
 </head>
 <body>
+<noscript>This session needs JavaScript and audio. Please enable them and reload.</noscript>
 <canvas id="bg"></canvas>
 <div id="wh" aria-hidden="true"></div>
 <div id="ctl">
@@ -81,6 +86,7 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
  <p>If you've been told for years that your memory, your feelings and your judgment can't be trusted, you can start checking that for yourself, right now.<span class="more"> This is a free six-minute guided session. You'll hear what that doubt does, notice the moment it stops working, and practise the habits that rebuild self-trust: writing it down, dating it, keeping the proof, and making small predictions you can check yourself.</span></p>
  <p class="notice">Best on headphones. A practice, not therapy. Stop anytime.</p>
  <button class="btn" id="begin">Begin session</button>
+ <p class="small" id="audio-hint">Turn your volume up. If you hear a hum but no voice, check that your phone is not on silent.</p>
  <label class="rm2"><input type="checkbox" id="reduce2"> Reduce motion and flicker</label>
  <p class="small">Every step is yours to take or skip. What you write stays in this browser and is never sent anywhere. This is a practice exercise grounded in memory and replication research. Pause or Exit whenever you like.</p>
  <a href="media/film.mp4" class="small film">Prefer to watch? The 2-minute film, no interaction.</a>
@@ -114,6 +120,7 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffe
  <p id="clear-msg" class="small"></p>
 </section>
 
+<div id="load" hidden></div>
 <div id="meter" hidden><div class="lab"><span>TRUST</span><span id="pct">0%</span></div><div class="bar"><div class="fill" id="fill"></div></div></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
