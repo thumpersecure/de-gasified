@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>De-Gasified: a guided session to trust yourself again</title>
+<meta name="description" content="If you've been told for years that your memory, feelings and judgment can't be trusted, you can start checking that for yourself right now. A free six-minute guided session, best on headphones. Each step is yours to take or skip, and what you write stays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="De-Gasified: a guided session to trust yourself again">
+<meta property="og:description" content="You were never the broken instrument. A free six-minute guided session: write it down, date it, keep the proof, and check small predictions for yourself. Best on headphones.">
+<meta property="og:image" content="https://thumpersecure.github.io/de-gasified/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://thumpersecure.github.io/de-gasified/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://thumpersecure.github.io/de-gasified/og.jpg">
+<meta name="theme-color" content="#080a12">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#080a12;color:#ffeccb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#wh{position:fixed;inset:0;pointer-events:none;transition:opacity .35s}
+#wh span{position:absolute;opacity:0;color:#d9c9a8;font-weight:600;filter:blur(1.2px);animation:drift 7s ease-in-out forwards}
+.rm #wh span{animation:fadeonly 7s ease-in-out forwards;filter:none}
+@keyframes drift{0%{opacity:0;transform:translate(0,0) skewX(0)}20%{opacity:.55}50%{transform:translate(14px,-10px) skewX(-6deg)}80%{opacity:.4;transform:translate(-12px,8px) skewX(5deg)}100%{opacity:0;transform:translate(6px,0)}}
+@keyframes fadeonly{0%{opacity:0}30%{opacity:.5}70%{opacity:.5}100%{opacity:0}}
+#ctl{position:fixed;top:10px;right:12px;display:flex;gap:10px;align-items:center;font-size:13px;z-index:5}
+#ctl button{background:#0008;color:#ffeccb;border:1px solid #ffeccb55;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+#ctl label{display:flex;gap:5px;align-items:center;opacity:.85}
+#ctl input[type=range]{width:80px}
+#cap{position:fixed;left:0;right:0;bottom:19%;text-align:center;font-size:clamp(22px,4.2vw,50px);font-weight:700;padding:0 6%;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#cap.on{opacity:1}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-52%);width:min(92vw,640px);max-height:84vh;overflow:auto;background:#080a12cc;border:1px solid #ffeccb33;border-radius:12px;padding:26px 28px;backdrop-filter:blur(4px)}
+.panel[hidden]{display:none}
+h1{font-size:clamp(30px,6vw,52px);margin:0 0 6px;letter-spacing:.03em}
+h2{font-size:22px;margin:0 0 12px}
+p{line-height:1.55;margin:.6em 0}
+.sub{color:#ffeccbcc;font-size:18px}
+.small{font-size:13px;opacity:.8}
+.btn{background:#ffd682;color:#1a1306;border:0;border-radius:8px;padding:12px 22px;font:700 17px inherit;cursor:pointer;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#ffeccb;border:1px solid #ffeccb66}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd682;outline-offset:2px}
+a{color:#ffd682}
+input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #ffeccb66;background:#000a;color:#ffeccb;font:inherit;font-size:17px}
+#rec-list{list-style:none;margin:12px 0 0;padding:0}
+#rec-list li{padding:7px 0;border-bottom:1px solid #ffd68244;font-size:15px}
+#rec-list .d{color:#ffd682;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+#meter{position:fixed;left:100px;right:100px;bottom:26px;font-size:12px;letter-spacing:.1em;opacity:.9}
+#meter .lab{display:flex;justify-content:space-between;margin-bottom:4px}
+#meter .bar{height:8px;background:#ffffff26;border-radius:4px;overflow:hidden}
+#meter .fill{height:100%;width:0;background:#ffd682}
+@media(max-width:600px){#meter{left:24px;right:24px}#ctl label.rmv{display:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="wh" aria-hidden="true"></div>
+<div id="ctl">
+ <label class="rmv"><input type="checkbox" id="reduce"> Reduce motion</label>
+ <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></label>
+ <button id="pause" hidden>Pause</button>
+ <button id="exit" hidden>Exit</button>
+</div>
+<div id="cap" role="status" aria-live="polite"></div>
+
+<section class="panel" id="p-start">
+ <h1>De-Gasified</h1>
+ <p class="sub">You were never the broken instrument.</p>
+ <p>If you've been told for years that your memory, your feelings and your judgment can't be trusted, you can start checking that for yourself, right now. This is a free six-minute guided session. You'll hear what that doubt does, notice the moment it stops working, and practise the habits that rebuild self-trust: writing it down, dating it, keeping the proof, and making small predictions you can check yourself.</p>
+ <p class="small">Best on headphones, in a quiet room. Every step is yours to take or skip. What you write stays in this browser and is never sent anywhere. This is a practice exercise grounded in memory and replication research. It is not therapy. Pause or Exit whenever you like.</p>
+ <button class="btn" id="begin">Begin session</button>
+ <a href="media/film.mp4" class="small">Prefer to watch? The 2-minute film, no interaction.</a>
+</section>
+
+<section class="panel" id="p-record" hidden>
+ <h2 id="rec-q"></h2>
+ <input type="text" id="rec-in" maxlength="200" placeholder="Type one true thing, then press Enter" aria-label="Your entry">
+ <div><button class="btn ghost" id="rec-add">Add to my record</button></div>
+ <div class="row"><strong>MY RECORD</strong><span id="rec-count" class="small"></span></div>
+ <ul id="rec-list"></ul>
+ <button class="btn" id="rec-go">Continue</button>
+</section>
+
+<section class="panel" id="p-predict" hidden>
+ <h2>Make one small prediction</h2>
+ <p id="pr-info"></p>
+ <button class="btn ghost" id="pr-play">Play reference tone</button>
+ <button class="btn" id="pr-hi" disabled>Higher</button>
+ <button class="btn" id="pr-lo" disabled>Lower</button>
+ <p id="pr-score" class="small"></p>
+ <button class="btn ghost" id="pr-go">Continue</button>
+</section>
+
+<section class="panel" id="p-end" hidden>
+ <h2>That was the practice.</h2>
+ <p>You made a record, checked a call for yourself, and heard the doubt go quiet. You can come back and do it again, and add to your record, any time. The record is only on this device.</p>
+ <p class="small">This is a practice exercise, not therapy. If you are in danger, call 911. For support (US): National Domestic Violence Hotline 1-800-799-7233, or text START to 88788. 988 Suicide &amp; Crisis Lifeline: call or text 988.</p>
+ <p class="small">Research behind it: Loftus &amp; Palmer (1974) on memory and wording; Doyen et al. (2012) on expectation and measurement; Freedman &amp; Fraser (1966) on small commitments; Witkowski (2010) on markers of unsound claims.</p>
+ <button class="btn" id="again">Begin again</button>
+ <button class="btn ghost" id="clear">Clear my entries</button>
+ <p id="clear-msg" class="small"></p>
+</section>
+
+<div id="meter" hidden><div class="lab"><span>TRUST</span><span id="pct">0%</span></div><div class="bar"><div class="fill" id="fill"></div></div></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
