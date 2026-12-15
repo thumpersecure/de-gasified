@@ -197,5 +197,11 @@ const updFS=()=>{fsB.textContent=inFS()?(innerWidth<600?'Windowed':'Exit fullscr
 document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')&&!e.target.isContentEditable)tog()});
 let wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ctx)wake()});
+// ---------- read-first pop-up ----------
+const IKEY='degasified.intro',introEl=$('#intro'),behind=[$('#p-start'),$('#ctl')];
+function openIntro(){introEl.hidden=false;behind.forEach(e=>{if(e)e.inert=true});const s=$('#intro-scroll');s.scrollTop=0;try{s.focus({preventScroll:true})}catch(e){}}
+function closeIntro(){introEl.hidden=true;behind.forEach(e=>{if(e)e.inert=false});try{localStorage.setItem(IKEY,'1')}catch(e){}try{$('#begin').focus({preventScroll:true})}catch(e){}}
+$('#intro-ok').onclick=closeIntro;$('#intro-open').onclick=openIntro;
+{let seen=false;try{seen=localStorage.getItem(IKEY)==='1'}catch(e){}if(!seen&&P.get('auto')!=='1')openIntro()}
 if(P.get('auto')==='1'){$('#begin').click()}
 })();

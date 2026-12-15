@@ -81,6 +81,19 @@ a{color:#ffd682}
 @media(max-height:500px){h1{font-size:26px;margin:0}.sub{font-size:14px;margin:.2em 0}p{font-size:14px;margin:.4em 0}.notice{margin:.4em 0 0}.btn{min-height:44px;padding:8px 18px}.rm2{min-height:40px;margin:4px 0 0}}
 </style>
 <style id="ux">
+.intro{position:fixed;inset:0;z-index:20;background:#05060be6;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.intro[hidden]{display:none}
+.intro-box{width:min(100%,680px);max-height:100%;display:flex;flex-direction:column;background:#0b0d16;border:1px solid #ffd68266;border-radius:14px;overflow:hidden}
+.intro-scroll{overflow:auto;padding:18px 22px 6px;-webkit-overflow-scrolling:touch;scrollbar-color:#ffd68288 transparent;scrollbar-width:thin}
+.intro-foot{padding:12px 22px 14px;border-top:1px solid #ffeccb22}
+.intro-foot .btn{width:100%;margin:0}
+.intro h2{font-size:clamp(22px,4.6vw,28px);margin:.7em 0 .4em}
+.intro h3{font-size:13px;letter-spacing:.09em;color:#ffd682;margin:1.5em 0 .3em}
+.intro p,.intro li{font-size:15.5px;line-height:1.58}
+.intro ul{padding-left:1.2em;margin:.5em 0}
+.intro li{margin:.45em 0}
+.exp{border:1px solid #ffd682;border-radius:8px;padding:10px 12px;background:#1a1306;margin:0}
+.linkbtn{background:none;border:0;padding:12px 0;color:#ffd682;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;text-align:left;display:block;min-height:44px}
 #ctl>*{pointer-events:auto}
 @media(max-width:600px){#ctl label{font-size:0}}
 @media(max-width:400px){#ctl input[type=range]{width:64px}#ctl button{padding:8px 11px}}
@@ -121,6 +134,42 @@ input[type=range]{accent-color:#ffd682}
 </div>
 <div id="cap" role="status" aria-live="polite"></div>
 
+<div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-h" hidden>
+ <div class="intro-box">
+  <div class="intro-scroll" id="intro-scroll" tabindex="0">
+   <p class="exp"><strong>This is experimental.</strong> De-Gasified is a practice exercise built from published research. It has not been tested in a study, and it is not therapy or medical advice. Read this first, then choose <strong>I understand</strong> to continue.</p>
+   <h2 id="intro-h">You Were Never the Broken Instrument</h2>
+   <p>If someone spent years telling you what you saw, what you heard and what you remembered, then doubting yourself wasn't a flaw in you. It was the predictable result of what was done to you. This post uses research from the ng-mindmarks wiki to show why, and how to rebuild trust in your own reality.</p>
+   <h3>YOUR MEMORY IS BUILT, NOT RECORDED</h3>
+   <p>Loftus and Palmer showed people a film of a car accident. They asked how fast the cars were going when they "smashed into each other" or when they "hit" each other. The verb changed the speed estimates. A week later, the "smashed" group was more likely to say they'd seen broken glass, and there was none.</p>
+   <p>That is how memory works. It is put together from what you perceived and from what you were told afterward, and you can lose track of which is which. The authors call it a framework, not a proven mechanism.</p>
+   <p>The limits matter too. Most subjects in every condition were not swayed. A much later replication found the speed effect didn't hold up overall. Your memory isn't worthless, and it isn't infinitely editable. It is most easily pushed by confident, repeated phrasing from someone you trust, and that was your situation.</p>
+   <h3>INFLUENCE DOESN'T NEED LIES</h3>
+   <p>Doyen's team studied experimenters who believed a result would happen. Their expectations passed to participants "unwittingly," through pace and tone. Infrared sensors that no belief could bias still recorded slower walking when the experimenter expected it.</p>
+   <p>People close to you can shape your reality without saying anything false. A sigh, a patient voice, a "you always do this" can do it. You weren't weak for being affected. Everyone is.</p>
+   <h3>SMALL STEPS ADD UP</h3>
+   <p>Freedman and Fraser found that people who agreed to a tiny request were far more likely to agree to a big one later. Nobody asked you to give up your reality all at once. You gave it up in small agreements: "fine, maybe I misremembered," "it's easier to let it go." Each one made the next easier.</p>
+   <p>The same works in reverse. You can take it back in small steps.</p>
+   <h3>GET YOUR OWN SENSORS</h3>
+   <p>In Doyen's study, the stopwatch carried human bias and the infrared sensors didn't. You need sensors that don't depend on anyone's say-so, including your own mood.</p>
+   <ul>
+    <li>Write it down the same day. Add the date and what was said. A note written before anyone argues with you carries weight later.</li>
+    <li>Keep records outside your head. Texts, emails, receipts and photos can't be talked out of existing.</li>
+    <li>Ask neutral questions. "What happened?" invites memory. "Didn't it go like this?" is the smashed-versus-hit problem.</li>
+    <li>Run small tests. Predict something minor, then check it. Each correct call is evidence that your perception works.</li>
+    <li>Find a second observer. A friend, a therapist or a counselor who isn't invested in either version.</li>
+   </ul>
+   <h3>WATCH WHO RESISTS BEING CHECKED</h3>
+   <p>Witkowski's pseudoscience markers apply to people as well as theories. The warning signs are contempt for testing, shifting the burden of proof onto the doubter, and vague language that sounds authoritative. Someone who gets angry when you write things down, or who says "prove I did that" while rewriting the story, is showing you something.</p>
+   <p>Good claims survive checking. They welcome blinded tests, controls and replication. If a version of events only works when nobody looks closely, that tells you about the version, not about you.</p>
+   <h3>DOUBT IS NOT EVIDENCE</h3>
+   <p>Feeling unsure doesn't mean you're wrong. After years of being corrected, the doubt itself is trained, like a reflex. It will fire anyway. Notice it, then check the record.</p>
+   <p>You aren't rebuilding a broken mind. You are replacing a stopwatch with a sensor, one note and one small prediction at a time, until trusting yourself is backed by evidence you can see.</p>
+   <p class="small">How this was made, and the studies behind it: <a href="https://github.com/thumpersecure/de-gasified" target="_blank" rel="noopener noreferrer">github.com/thumpersecure/de-gasified</a></p>
+  </div>
+  <div class="intro-foot"><button class="btn" id="intro-ok" type="button">I understand</button></div>
+ </div>
+</div>
 <section class="panel" id="p-start">
  <h1>De-Gasified</h1>
  <p class="sub">You were never the broken instrument.</p>
@@ -132,6 +181,7 @@ input[type=range]{accent-color:#ffd682}
  <p class="small" id="audio-hint">Turn your volume up. If you hear a hum but no voice, check that your phone is not on silent.</p>
  <label class="rm2"><input type="checkbox" id="reduce2"> Reduce motion and flicker</label>
  <p class="small">Every step is yours to take or skip. Nothing is collected or sent anywhere. This is a practice exercise grounded in memory and replication research. Pause or Exit whenever you like.</p>
+ <button type="button" class="linkbtn" id="intro-open">Read this first: what it is and the science behind it</button>
  <a href="media/film.mp4" class="small film">Prefer to watch? The film, a little over two minutes, no interaction.</a>
 </section>
 
